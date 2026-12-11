@@ -173,7 +173,7 @@ export default function HomePage() {
     const { data } = await supabase.auth.getSession();
     const currentUser = data.session?.user ?? null;
     if (!currentUser) {
-      window.location.href = `/login?poll=${encodeURIComponent(slug)}`;
+      window.location.href = `/login?next=${encodeURIComponent(`/?poll=${slug}`)}`;
       return;
     }
     const url = new URL(window.location.href);
