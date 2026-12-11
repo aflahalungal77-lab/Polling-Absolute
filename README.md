@@ -1,6 +1,6 @@
-# Polling Absolute
+# absolute-polling
 
-A minimal, functional Next.js frontend connected to the Polling Absolute Supabase project.
+A minimal, functional Next.js frontend connected to the absolute-polling Supabase project.
 
 ## Requirements
 
@@ -44,12 +44,12 @@ In Google Cloud OAuth client settings, the authorized redirect URI must remain t
 
 ## Poll publishing
 
-The frontend intentionally shows the two planned poll cards:
+The app provides one voting poll with two choices:
 
-- Poll a Washington (`washington`)
-- Poll a Ezhuthachan (`ezhuthachan`)
+- Washington
+- Ezhuthachan
 
-The database currently keeps both polls as drafts because their real poll options have not yet been provided. Add at least two real options to each poll in Supabase, then publish it. The database blocks publishing a poll with fewer than two options.
+The published poll is titled “Who do you vote for?” and offers Washington and Ezhuthachan as the two choices. Each authenticated user can vote once.
 
 ## Security
 
