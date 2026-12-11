@@ -101,15 +101,17 @@ export default function HomePage() {
       if (optionsError) throw optionsError;
       setOptions((optionRows ?? []) as PollOption[]);
 
+      let didVote = false;
       if (currentUser) {
         const { data: voted, error: votedError } = await supabase.rpc("has_user_voted", {
           p_poll_id: poll.id
         });
         if (votedError) throw votedError;
-        setHasVoted(Boolean(voted));
+        didVote = Boolean(voted);
+        setHasVoted(didVote);
       }
 
-      if (currentUser && (Boolean(ended) || hasVoted)) {
+      if (Boolean(ended) || didVote) {
         await loadResults(poll.id);
       }
 
@@ -120,7 +122,7 @@ export default function HomePage() {
     } finally {
       setLoading(false);
     }
-  }, [supabase, loadResults, hasVoted]);
+  }, [supabase, loadResults]);
 
   useEffect(() => {
     if (!supabase) {
