@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f9f8">
+  <meta name="description" content="Choose a poll, cast your vote, and see the results.">
+  <title>Polling Absolute | Community Polls</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Polling Absolute home"><span class="brand-mark">P</span><span>Polling<span class="brand-light"> Absolute</span></span></a>
+      <div id="account-area" class="account-area" aria-live="polite"></div>
+    </header>
+
+    <main class="main-content">
+      <section class="hero">
+        <span class="eyebrow"><span class="live-dot"></span> COMMUNITY POLLS</span>
+        <h1>Your voice<br><span>counts here.</span></h1>
+        <p>Choose a poll, make your choice, and let your voice be counted. One account, one vote per poll.</p>
+      </section>
+
+      <section class="poll-section" aria-labelledby="poll-heading">
+        <div class="section-heading">
+          <div><span class="section-kicker">HAVE YOUR SAY</span><h2 id="poll-heading">Available polls</h2></div>
+          <span id="poll-count" class="count-pill">Loading</span>
+        </div>
+        <div id="poll-list" class="poll-grid">
+          <div class="loading-card"><span class="spinner"></span><span>Loading available polls…</span></div>
+        </div>
+      </section>
+
+      <section id="poll-panel" class="poll-panel" hidden aria-live="polite"></section>
+      <div id="notice" class="notice" hidden role="status"></div>
+      <div id="error" class="notice notice-error" hidden role="alert"></div>
+    </main>
+
+    <footer class="footer"><span>© <span id="year"></span> Polling Absolute</span><span>Every voice matters.</span></footer>
+  </div>
+</body>
+</html>
