@@ -310,4 +310,157 @@ export default function HomePage() {
       )}
     </main>
   );
+}  async function signOut() {
+    if (!supabase) return;
+    const { error: signOutError } = await supabase.auth.signOut();
+    if (signOutError) setError(signOutError.message);
+    setSelectedPoll(null);
+    setOptions([]);
+    setResults([]);
+    setHasVoted(false);
+    window.history.replaceState({}, "", "/");
+  }
+
+  async function openPoll(slug: string) {
+    if (!supabase) return;
+    const { data } = await supabase.auth.getSession();
+    const currentUser = data.session?.user ?? null;
+    if (!currentUser) {
+      window.location.href = `/login?poll=${encodeURIComponent(slug)}`;
+      return;
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.set("poll", slug);
+    window.history.replaceState({}, "", url.toString());
+    await loadPoll(slug, currentUser);
+  }
+
+  async function submitVote() {
+    if (!supabase || !selectedPoll || !selectedOption) return;
+    setLoading(true);
+    setError("");
+    setMessage("");
+    try {
+      const { error: voteError } = await supabase.rpc("submit_vote", {
+        p_poll_id: selectedPoll.id,
+        p_option_id: selectedOption
+      });
+      if (voteError) throw voteError;
+      setHasVoted(true);
+      setMessage("Your vote has been recorded.");
+      await loadResults(selectedPoll.id);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not submit your vote.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const pollIsClosed = Boolean(
+    selectedPoll?.ends_at && Date.now() >= new Date(selectedPoll.ends_at).getTime()
+  );
+  const pollHasStarted = !selectedPoll?.starts_at ||
+    Date.now() >= new Date(selectedPoll.starts_at).getTime();
+
+  if (!supabase) {
+    return (
+      <main>
+        <h1>Polling Absolute</h1>
+        <p>Supabase setup is missing.</p>
+        <p>Copy <code>.env.example</code> to <code>.env.local</code> and add your Supabase project URL and publishable/anon key.</p>
+      </main>
+    );
+  }
+
+  return (
+    <main>
+      <h1>Polling Absolute</h1>
+      <p>Choose a poll, sign in with Google, and cast your vote.</p>
+
+      {authReady && user && (
+        <section>
+          <p>Signed in as {user.email ?? user.id}</p>
+          <button type="button" onClick={signOut}>Sign out</button>
+        </section>
+      )}
+
+      <hr />
+      <h2>Available polls</h2>
+      <ul>
+        {POLL_CARDS.map((card) => (
+          <li key={card.slug}>
+            <button type="button" onClick={() => void openPoll(card.slug)}>
+              {card.title}
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      {message && <p role="status">{message}</p>}
+      {error && <p role="alert">Error: {error}</p>}
+      {loading && <p>Loading…</p>}
+
+      {selectedPoll && (
+        <section>
+          <hr />
+          <h2>{selectedPoll.title}</h2>
+          {selectedPoll.description && <p>{selectedPoll.description}</p>}
+
+          {!user && <p>Sign in with Google to vote.</p>}
+          {user && !hasVoted && !pollIsClosed && pollHasStarted && (
+            <>
+              <h3>Select one option</h3>
+              {options.length === 0 ? (
+                <p>No options have been added to this poll yet.</p>
+              ) : (
+                <fieldset>
+                  <legend>Your vote</legend>
+                  {options.map((option) => (
+                    <label key={option.id}>
+                      <input
+                        type="radio"
+                        name="poll-option"
+                        value={option.id}
+                        checked={selectedOption === option.id}
+                        onChange={() => setSelectedOption(option.id)}
+                      />
+                      {option.label}
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+              <button
+                type="button"
+                disabled={!selectedOption || loading}
+                onClick={() => void submitVote()}
+              >
+                Submit vote
+              </button>
+            </>
+          )}
+
+          {user && hasVoted && <p>You have already voted in this poll.</p>}
+
+          {(hasVoted || pollIsClosed) && results.length > 0 && (
+            <section>
+              <h3>Results</h3>
+              <p>Total votes: {results[0]?.total_votes ?? 0}</p>
+              <ul>
+                {results.map((result) => {
+                  const total = Number(result.total_votes);
+                  const count = Number(result.vote_count);
+                  const percent = total ? Math.round((count / total) * 100) : 0;
+                  return (
+                    <li key={result.option_id}>
+                      {result.option_label}: {count} vote(s) ({percent}%)
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+        </section>
+      )}
+    </main>
+  );
 }
