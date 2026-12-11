@@ -157,20 +157,6 @@ export default function HomePage() {
     }
   }, [authReady, supabase, user, loadPoll]);
 
-  async function signIn(slug?: string) {
-    if (!supabase) return;
-    setError("");
-    const destination = new URL(window.location.href);
-    if (slug) destination.searchParams.set("poll", slug);
-    else destination.searchParams.delete("poll");
-
-    const { error: signInError } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: destination.toString() }
-    });
-    if (signInError) setError(signInError.message);
-  }
-
   async function signOut() {
     if (!supabase) return;
     const { error: signOutError } = await supabase.auth.signOut();
@@ -187,7 +173,7 @@ export default function HomePage() {
     const { data } = await supabase.auth.getSession();
     const currentUser = data.session?.user ?? null;
     if (!currentUser) {
-      await signIn(slug);
+      window.location.href = `/login?poll=${encodeURIComponent(slug)}`;
       return;
     }
     const url = new URL(window.location.href);
@@ -238,16 +224,10 @@ export default function HomePage() {
       <h1>Polling Absolute</h1>
       <p>Choose a poll, sign in with Google, and cast your vote.</p>
 
-      {authReady && user ? (
+      {authReady && user && (
         <section>
           <p>Signed in as {user.email ?? user.id}</p>
           <button type="button" onClick={signOut}>Sign out</button>
-        </section>
-      ) : (
-        <section>
-          <button type="button" disabled={!authReady} onClick={() => void signIn()}>
-            Continue with Google
-          </button>
         </section>
       )}
 
