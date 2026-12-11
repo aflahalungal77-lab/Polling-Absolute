@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Polling Absolute",
-  description: "A simple platform for community polls."
+  title: "Polling Absolute | Community Polls",
+  description: "Choose a poll, cast your vote, and see the results."
 };
 
 export default function RootLayout({
